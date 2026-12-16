@@ -7,5 +7,5 @@
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="0"
     android:initialLayout="@layout/disco_widget"
-    android:previewImage="@drawable/disco_widget_preview"
+    android:previewImage="@drawable/disco_widget_preview_img"
     android:widgetCategory="home_screen" />
