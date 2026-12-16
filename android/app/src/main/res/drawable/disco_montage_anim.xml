@@ -6,7 +6,7 @@
     <item android:drawable="@drawable/montage_3" android:duration="90" />
     <item android:drawable="@drawable/montage_4" android:duration="90" />
     <item android:drawable="@drawable/montage_5" android:duration="90" />
-    <item android:drawable="@drawable/montage_6" android:duration="90" />
-    <item android:drawable="@drawable/montage_7" android:duration="100" />
-    <item android:drawable="@drawable/montage_8" android:duration="120" />
+    <item android:drawable="@drawable/montage_6" android:duration="80" />
+    <item android:drawable="@drawable/montage_7" android:duration="80" />
+    <item android:drawable="@drawable/montage_8" android:duration="300" />
 </animation-list>

@@ -38,6 +38,9 @@
   ];
 
   const backdropEl = document.getElementById("backdrop");
+  const diceStageEl = document.getElementById("dice-stage");
+  const diceStagePairEl = document.getElementById("dice-stage-pair");
+  const diceStageTotalEl = document.getElementById("dice-stage-total");
   const montageScreenEl = document.getElementById("montage-screen");
   const topGroupEl = document.getElementById("top-group");
   const skillNameEl = document.getElementById("skill-name");
@@ -226,6 +229,9 @@
     if (isRolling) return;
     isRolling = true;
     rollSeq += 1;
+    diceStageEl.className = "dice-stage holding";
+    diceStagePairEl.replaceChildren();
+    diceStageTotalEl.textContent = "";
     montageScreenEl.src = `${MONTAGE_ANIM_URL}?r=${rollSeq}`;
     montageScreenEl.classList.add("active");
 
@@ -255,13 +261,33 @@
 
       const [result] = await Promise.all([
         fetchRoll(),
-        new Promise(resolve => setTimeout(resolve, 820))
+        new Promise(resolve => setTimeout(resolve, 790))
       ]);
+
+      // Render actual card underneath the darkened stage
       renderCard(result);
+
+      // Populate and show dice first on the darkened background
+      const d1 = Number(result.die1) || 1;
+      const d2 = Number(result.die2) || 1;
+      diceStagePairEl.innerHTML = [d1, d2]
+        .map(d => `<img alt="die ${d}" src="${ASSET_BASE}/dice/die${d}.png">`)
+        .join("");
+      diceStageTotalEl.textContent = `ROLLED ${d1 + d2}`;
+
+      montageScreenEl.classList.remove("active");
+      requestAnimationFrame(() => diceStageEl.classList.add("show-dice"));
+      await new Promise(resolve => setTimeout(resolve, 440));
+
+      // Fade out darkened dice stage into the actual rolled image
+      diceStageEl.classList.remove("holding");
+      diceStageEl.classList.add("fade-out");
+      await new Promise(resolve => setTimeout(resolve, 460));
     } catch (err) {
       console.error(err);
-    } finally {
       montageScreenEl.classList.remove("active");
+    } finally {
+      diceStageEl.className = "dice-stage";
       isRolling = false;
     }
   }

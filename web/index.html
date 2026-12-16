@@ -172,7 +172,9 @@
       45% { opacity: .7; }
     }
     main.montage .topbar,
-    main.montage .content { visibility: hidden; }
+    main.montage .content,
+    main.revealing-dice .topbar,
+    main.revealing-dice .content { visibility: hidden; }
     .montage-overlay {
       position: absolute;
       inset: 0;
@@ -185,11 +187,58 @@
       transition: opacity .08s ease;
     }
     main.montage .montage-overlay { opacity: 1; }
+    .dice-stage {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      background: #090a0e;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity .42s ease-out;
+    }
+    .dice-stage.holding { opacity: 1; transition: none; }
+    .dice-stage.fade-out { opacity: 0; transition: opacity .42s ease-out; }
+    .dice-stage-pair {
+      display: flex;
+      gap: 10px;
+      opacity: 0;
+      transform: scale(.92);
+      transition: opacity .15s ease-out, transform .18s ease-out;
+    }
+    .dice-stage.show-dice .dice-stage-pair { opacity: 1; transform: scale(1); }
+    .dice-stage-pair img {
+      width: 38px;
+      height: 38px;
+      padding: 4px;
+      background: #efe7d8;
+      filter: invert(1);
+      image-rendering: pixelated;
+    }
+    .dice-stage-total {
+      font-family: Inter, system-ui, sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: #a69e8e;
+      opacity: 0;
+      transition: opacity .16s ease-out;
+    }
+    .dice-stage.show-dice .dice-stage-total { opacity: 1; }
   </style>
 </head>
 <body>
   <main id="widget" tabindex="0" role="button" aria-label="Roll Disco Check">
     <div id="roll-flash" class="roll-flash"></div>
+    <div id="dice-stage" class="dice-stage" aria-hidden="true">
+      <div id="dice-stage-pair" class="dice-stage-pair"></div>
+      <div id="dice-stage-total" class="dice-stage-total"></div>
+    </div>
     <img id="montage-overlay" class="montage-overlay" alt="" aria-hidden="true">
     <div class="topbar">
       <span id="header" class="header">READY</span>

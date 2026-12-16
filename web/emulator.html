@@ -135,12 +135,36 @@
     #roll-flash.flash::after { animation: green-breathe .95s ease-in-out; }
     @keyframes green-breathe { 0%, 100% { opacity: .18; } 45% { opacity: .7; } }
     #widget-frame.montage .topbar,
-    #widget-frame.montage #content-panel { visibility: hidden; }
+    #widget-frame.montage #content-panel,
+    #widget-frame.revealing-dice .topbar,
+    #widget-frame.revealing-dice #content-panel { visibility: hidden; }
     #montage-overlay {
       position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%;
       object-fit: cover; pointer-events: none; opacity: 0; transition: opacity .08s ease;
     }
     #widget-frame.montage #montage-overlay { opacity: 1; }
+    #dice-stage {
+      position: absolute; inset: 0; z-index: 4; background: #090a0e;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+      pointer-events: none; opacity: 0; transition: opacity .42s ease-out;
+    }
+    #dice-stage.holding { opacity: 1; transition: none; }
+    #dice-stage.fade-out { opacity: 0; transition: opacity .42s ease-out; }
+    #dice-stage-pair {
+      display: flex; gap: 10px; opacity: 0; transform: scale(.92);
+      transition: opacity .15s ease-out, transform .18s ease-out;
+    }
+    #dice-stage.show-dice #dice-stage-pair { opacity: 1; transform: scale(1); }
+    #dice-stage-pair img {
+      width: 38px; height: 38px; padding: 4px; background: #efe7d8;
+      filter: invert(1); image-rendering: pixelated;
+    }
+    #dice-stage-total {
+      font-family: 'Inter', sans-serif; font-size: 10px; font-weight: 700;
+      letter-spacing: .16em; text-transform: uppercase; color: #a69e8e;
+      opacity: 0; transition: opacity .16s ease-out;
+    }
+    #dice-stage.show-dice #dice-stage-total { opacity: 1; }
     .controls {
       flex: 1 1 280px; min-width: 260px; max-width: 360px;
       display: flex; flex-direction: column; gap: 20px;
@@ -220,6 +244,10 @@
       <div class="device-pill"></div>
       <div id="widget-frame" tabindex="0" role="button" aria-label="Roll Disco Check">
         <div id="roll-flash"></div>
+        <div id="dice-stage" aria-hidden="true">
+          <div id="dice-stage-pair"></div>
+          <div id="dice-stage-total"></div>
+        </div>
         <img id="montage-overlay" alt="" aria-hidden="true">
         <div class="topbar">
           <span id="header">READY</span>
@@ -402,6 +430,9 @@ function renderRoll(data) {
 function wait(ms) { return new Promise(function(r){ setTimeout(r, ms); }); }
 
 var montageOverlay = document.getElementById("montage-overlay");
+var diceStage      = document.getElementById("dice-stage");
+var diceStagePair  = document.getElementById("dice-stage-pair");
+var diceStageTotal = document.getElementById("dice-stage-total");
 var isRolling = false;
 var rollSeq = 0;
 
@@ -414,21 +445,32 @@ async function handleTap() {
   photoToggle.setAttribute("title", "View photo");
   try {
     var data = mockRoll();
+    diceStage.className = "holding";
+    diceStagePair.replaceChildren();
+    diceStageTotal.textContent = "";
     widget.classList.add("montage");
     rollSeq += 1;
     montageOverlay.src = "/assets/montage/roll_montage.webp?r=" + rollSeq;
-    await wait(840);
+    await wait(790);
     renderRoll(data);
+    widget.classList.add("revealing-dice");
+    diceStagePair.innerHTML = [data.die1_asset, data.die2_asset]
+      .map(function(a){ return '<img alt="die" src="/assets/' + a + '">'; }).join("");
+    diceStageTotal.textContent = "ROLLED " + data.total;
     widget.classList.remove("montage");
-    flash.className = "roll-flash flash";
-    await wait(420);
+    requestAnimationFrame(function(){ diceStage.classList.add("show-dice"); });
+    await wait(440);
+    widget.classList.remove("revealing-dice");
+    diceStage.classList.remove("holding");
+    diceStage.classList.add("fade-out");
+    await wait(440);
     updateStats(data);
     addLogEntry(data);
   } catch(err) {
     console.error("Roll error:", err);
-    widget.classList.remove("montage");
+    widget.classList.remove("montage", "revealing-dice");
   } finally {
-    flash.className = "roll-flash";
+    diceStage.className = "";
     widget.removeAttribute("aria-busy");
     isRolling = false;
   }

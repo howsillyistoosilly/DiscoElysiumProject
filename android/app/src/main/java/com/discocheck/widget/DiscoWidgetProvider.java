@@ -52,7 +52,9 @@ public final class DiscoWidgetProvider extends AppWidgetProvider {
     public static final String KEY_CUSTOM_QUOTES  = "custom_quotes_json";
 
     private static final long COOLDOWN_MS = 10_000L;
-    private static final long MONTAGE_DURATION_MS = 740L;
+    private static final long MONTAGE_DURATION_MS = 630L;
+    private static final long DICE_HOLD_MS = 420L;
+    private static final long FADE_STEP_MS = 65L;
 
     private static final AtomicBoolean isRolling = new AtomicBoolean(false);
 
@@ -218,6 +220,7 @@ public final class DiscoWidgetProvider extends AppWidgetProvider {
         RemoteViews rv = buildBase(ctx, id);
         rv.setViewVisibility(R.id.widget_idle_layout, View.VISIBLE);
         rv.setViewVisibility(R.id.widget_montage_layout, View.GONE);
+        rv.setViewVisibility(R.id.widget_dice_layout, View.GONE);
         rv.setViewVisibility(R.id.widget_result_layout, View.GONE);
         push(mgr, id, rv);
     }
@@ -288,10 +291,11 @@ public final class DiscoWidgetProvider extends AppWidgetProvider {
              .putString(KEY_LAST_ACCENT, finalAccent)
              .apply();
 
-        // ── Phase 1: Single-IPC premade animation (ProgressBar + AnimationDrawable)
+        // ── Phase 1: Premade montage that darkens smoothly to #090A0E ────────
         RemoteViews montageRv = buildBase(ctx, id);
         montageRv.setViewVisibility(R.id.widget_idle_layout, View.GONE);
         montageRv.setViewVisibility(R.id.widget_montage_layout, View.VISIBLE);
+        montageRv.setViewVisibility(R.id.widget_dice_layout, View.GONE);
         montageRv.setViewVisibility(R.id.widget_result_layout, View.GONE);
         push(mgr, id, montageRv);
 
@@ -299,9 +303,37 @@ public final class DiscoWidgetProvider extends AppWidgetProvider {
             Thread.sleep(MONTAGE_DURATION_MS);
         } catch (InterruptedException ignored) {}
 
-        // ── Phase 2: Final Card Cleanly Revealed ─────────────────────────────
-        renderResultState(ctx, mgr, id, finalTitle, formatQuote(finalQuote),
-                finalAsset, finalAccent, finalD1, finalD2);
+        // ── Phase 2: Darkened background + rolled 2d6 dice shown first ───────
+        RemoteViews diceRv = buildBase(ctx, id);
+        diceRv.setViewVisibility(R.id.widget_idle_layout, View.GONE);
+        diceRv.setViewVisibility(R.id.widget_montage_layout, View.GONE);
+        diceRv.setViewVisibility(R.id.widget_dice_layout, View.VISIBLE);
+        diceRv.setViewVisibility(R.id.widget_result_layout, View.GONE);
+        diceRv.setImageViewResource(R.id.widget_reveal_die_one, DIE_DRAWABLES[finalD1 - 1]);
+        diceRv.setImageViewResource(R.id.widget_reveal_die_two, DIE_DRAWABLES[finalD2 - 1]);
+        diceRv.setTextViewText(R.id.widget_reveal_total, "ROLLED " + (finalD1 + finalD2));
+        push(mgr, id, diceRv);
+
+        // Pre-decode final portrait while user views the rolled dice
+        Bitmap finalPortrait = decodePortrait(ctx, finalAsset);
+        String formattedQuote = formatQuote(finalQuote);
+
+        try {
+            Thread.sleep(DICE_HOLD_MS);
+        } catch (InterruptedException ignored) {}
+
+        // ── Phase 3: Fade out darkness into the actual rolled image ──────────
+        int[] veilSteps = { R.drawable.disco_reveal_veil_1, R.drawable.disco_reveal_veil_2 };
+        for (int veilRes : veilSteps) {
+            renderResultWithBitmap(ctx, mgr, id, finalTitle, formattedQuote,
+                    finalPortrait, finalAccent, finalD1, finalD2, veilRes);
+            try {
+                Thread.sleep(FADE_STEP_MS);
+            } catch (InterruptedException ignored) {}
+        }
+
+        renderResultWithBitmap(ctx, mgr, id, finalTitle, formattedQuote,
+                finalPortrait, finalAccent, finalD1, finalD2, 0);
     }
 
     private List<String[]> buildSkillPool(SharedPreferences prefs) {
@@ -359,10 +391,25 @@ public final class DiscoWidgetProvider extends AppWidgetProvider {
     private void renderResultState(Context ctx, AppWidgetManager mgr, int id,
                                    String title, String quote, String asset,
                                    String accent, int d1, int d2) {
+        renderResultWithBitmap(ctx, mgr, id, title, quote, decodePortrait(ctx, asset),
+                accent, d1, d2, 0);
+    }
+
+    private void renderResultWithBitmap(Context ctx, AppWidgetManager mgr, int id,
+                                        String title, String quote, Bitmap portraitBmp,
+                                        String accent, int d1, int d2, int veilDrawableRes) {
         RemoteViews rv = buildBase(ctx, id);
         rv.setViewVisibility(R.id.widget_idle_layout, View.GONE);
         rv.setViewVisibility(R.id.widget_montage_layout, View.GONE);
+        rv.setViewVisibility(R.id.widget_dice_layout, View.GONE);
         rv.setViewVisibility(R.id.widget_result_layout, View.VISIBLE);
+
+        if (veilDrawableRes != 0) {
+            rv.setViewVisibility(R.id.widget_reveal_veil, View.VISIBLE);
+            rv.setImageViewResource(R.id.widget_reveal_veil, veilDrawableRes);
+        } else {
+            rv.setViewVisibility(R.id.widget_reveal_veil, View.GONE);
+        }
 
         rv.setTextViewText(R.id.widget_title, title);
         rv.setTextColor(R.id.widget_title, parseColor(accent));
@@ -377,7 +424,9 @@ public final class DiscoWidgetProvider extends AppWidgetProvider {
         rv.setContentDescription(R.id.widget_die_one, "First die: " + d1);
         rv.setContentDescription(R.id.widget_die_two, "Second die: " + d2);
 
-        loadPortrait(ctx, rv, asset);
+        if (portraitBmp != null) {
+            rv.setImageViewBitmap(R.id.widget_portrait, portraitBmp);
+        }
 
         push(mgr, id, rv);
     }
@@ -403,6 +452,7 @@ public final class DiscoWidgetProvider extends AppWidgetProvider {
         rv.setOnClickPendingIntent(R.id.widget_idle_bg, rollPi);
         rv.setOnClickPendingIntent(R.id.widget_idle_title, rollPi);
         rv.setOnClickPendingIntent(R.id.widget_montage_layout, rollPi);
+        rv.setOnClickPendingIntent(R.id.widget_dice_layout, rollPi);
         rv.setOnClickPendingIntent(R.id.widget_result_layout, rollPi);
         rv.setOnClickPendingIntent(R.id.widget_content, rollPi);
         rv.setOnClickPendingIntent(R.id.widget_portrait, rollPi);
@@ -429,7 +479,7 @@ public final class DiscoWidgetProvider extends AppWidgetProvider {
 
     // ── Asset loading ─────────────────────────────────────────────────────────
 
-    private static void loadPortrait(Context ctx, RemoteViews rv, String path) {
+    private static Bitmap decodePortrait(Context ctx, String path) {
         try {
             BitmapFactory.Options bounds = new BitmapFactory.Options();
             bounds.inJustDecodeBounds = true;
@@ -448,13 +498,11 @@ public final class DiscoWidgetProvider extends AppWidgetProvider {
             opts.inPreferredConfig = Bitmap.Config.RGB_565;
 
             try (InputStream s = openAsset(ctx, path)) {
-                Bitmap bmp = BitmapFactory.decodeStream(s, null, opts);
-                if (bmp != null) {
-                    rv.setImageViewBitmap(R.id.widget_portrait, bmp);
-                }
+                return BitmapFactory.decodeStream(s, null, opts);
             }
         } catch (Throwable e) {
             Log.w(TAG, "Could not load portrait asset: " + path + " (" + e.getMessage() + ")");
+            return null;
         }
     }
 

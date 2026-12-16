@@ -58,7 +58,9 @@ async function handleWidgetTap() {
   isRolling = true;
   const widget = document.querySelector("#widget");
   const photoToggle = document.querySelector("#photo-toggle");
-  const flash = document.querySelector("#roll-flash");
+  const diceStage = document.querySelector("#dice-stage");
+  const diceStagePair = document.querySelector("#dice-stage-pair");
+  const diceStageTotal = document.querySelector("#dice-stage-total");
   widget.classList.remove("photo-only");
   widget.setAttribute("aria-label", "Roll Disco Check");
   if (photoToggle) {
@@ -67,20 +69,35 @@ async function handleWidgetTap() {
   }
   widget.setAttribute("aria-busy", "true");
   try {
+    if (diceStage) {
+      diceStage.className = "dice-stage holding";
+      diceStagePair.replaceChildren();
+      diceStageTotal.textContent = "";
+    }
     widget.classList.add("montage");
     startPremadeMontage();
-    const [result] = await Promise.all([rollCheck(), wait(840)]);
+    const [result] = await Promise.all([rollCheck(), wait(790)]);
     renderRoll(result);
-    widget.classList.remove("montage");
-    if (flash) {
-      flash.className = "roll-flash flash";
-      await wait(420);
+    if (diceStage) {
+      widget.classList.add("revealing-dice");
+      diceStagePair.innerHTML = [result.die1_asset, result.die2_asset]
+        .map(asset => `<img alt="die" src="${ASSET_BASE}/${asset}">`).join("");
+      diceStageTotal.textContent = `ROLLED ${result.total || (result.die1 + result.die2)}`;
+      widget.classList.remove("montage");
+      requestAnimationFrame(() => diceStage.classList.add("show-dice"));
+      await wait(440);
+      widget.classList.remove("revealing-dice");
+      diceStage.classList.remove("holding");
+      diceStage.classList.add("fade-out");
+      await wait(440);
+    } else {
+      widget.classList.remove("montage");
     }
   } catch (error) {
     console.error(error);
-    widget.classList.remove("montage");
+    widget.classList.remove("montage", "revealing-dice");
   } finally {
-    if (flash) flash.className = "roll-flash";
+    if (diceStage) diceStage.className = "dice-stage";
     widget.removeAttribute("aria-busy");
     isRolling = false;
   }
