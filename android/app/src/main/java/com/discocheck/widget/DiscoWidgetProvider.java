@@ -11,6 +11,7 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.util.Log;
+import android.util.TypedValue;
 import android.view.View;
 import android.widget.RemoteViews;
 
@@ -74,16 +75,16 @@ public final class DiscoWidgetProvider extends AppWidgetProvider {
           "Do it for the picture puzzle. Put it all together. Solve the world. One conversation at a time.",
           "skills/Intellect/Logic.jpg", "#C4A35A" },
         { "ENCYCLOPEDIA",
-          "Your mangled brain would like you to know there is a boxer called Contact Mike.",
+          "Your mangled brain would like you to know that there is a boxer called Contact Mike.",
           "skills/Intellect/Encyclopedia.jpg", "#C4A35A" },
         { "RHETORIC",
-          "Abject failure on all fronts \u2014 until you came along! You are The Last Communist. Now get to work, comrade.",
+          "Not at all. Complaining about other communists is one of the most important parts of being a communist.",
           "skills/Intellect/Rhetoric.jpg", "#C4A35A" },
         { "DRAMA",
-          "Everyone knows you can\u2019t trust artists. They\u2019re nearly as bad as clowns.",
+          "She thinks you are an idiot, sire.",
           "skills/Intellect/Drama.jpg", "#C4A35A" },
         { "CONCEPTUALIZATION",
-          "The world\u2019s most precious material, reserved for those she lets close enough to feel it. You are stealing a touch.",
+          "It\u2019s death, but for the Universe? Oh, we\u2019re contemplating the living shit out of this.",
           "skills/Intellect/Conceptualization.jpg", "#C4A35A" },
         { "VISUAL CALCULUS",
           "The man does not know the bullet has entered his brain. He never will. Death comes faster than the realization.",
@@ -91,10 +92,10 @@ public final class DiscoWidgetProvider extends AppWidgetProvider {
 
         // PSYCHE
         { "VOLITION",
-          "No. This is somewhere to be. Streets and sodium lights. The sky, the world. You\u2019re still alive.",
+          "No. This is somewhere to be. This is all you have, but it\u2019s still something. Streets and sodium lights. The sky, the world. You\u2019re still alive.",
           "skills/Psyche/Volition.jpg", "#8170B2" },
         { "INLAND EMPIRE",
-          "A tremendous loneliness comes over you. Everybody in the world is doing something without you.",
+          "This is a man with a lot of past, but little present. And almost no future.",
           "skills/Psyche/Inland_Empire.jpg", "#8170B2" },
         { "EMPATHY",
           "This is a very, very sad man who has just seen something that\u2019s made him forget his sadness.",
@@ -103,50 +104,50 @@ public final class DiscoWidgetProvider extends AppWidgetProvider {
           "And you? Is it an honour to work with you? Don\u2019t ask him, ask yourself.",
           "skills/Psyche/Authority.jpg", "#8170B2" },
         { "SUGGESTION",
-          "This was not about failure or success. This was always going to be horror. I should not have suggested it.",
+          "This was not about failure or success. This was always going to be horror. I should not have suggested it, and you should not have listened to me.",
           "skills/Psyche/Suggestion.jpg", "#8170B2" },
         { "ESPRIT DE CORPS",
-          "If an assault were launched right now \u2014 this man would hurl himself in death\u2019s way to save you.",
+          "If an assault were launched on this building right now, if the windows came crashing down and the whole world descended upon you, this man would hurl himself in death\u2019s way to save you.",
           "skills/Psyche/Espirit_De_Corps.jpg", "#8170B2" },
 
         // PHYSIQUE
         { "ENDURANCE",
-          "Think about the seagull\u2019s story. Endurance and adaptation. No time for sentimental bullshit. Just like you.",
+          "Organisation hasn\u2019t exactly been your strong suit, historically speaking...",
           "skills/Physique/Endurance.jpg", "#A84F63" },
         { "PAIN THRESHOLD",
-          "Tenderness curdled into pain or something darker. A love aborted and smothered beneath a boot heel.",
+          "There\u2019s tenderness in the carabineer\u2019s look. Tenderness that\u2019s curdled into pain or something darker. Even worse, a love aborted and smothered, stamped beneath his brilliant boot heel.",
           "skills/Physique/Pain_Threshold.jpg", "#A84F63" },
         { "PHYSICAL INSTRUMENT",
-          "Cold and heavy \u2014 like truth.",
+          "Cold and heavy, like truth. You feel like you\u2019re reunited with truth once more.",
           "skills/Physique/Physical_Instrument.jpg", "#A84F63" },
         { "ELECTROCHEMISTRY",
           "The funk soul brother at the back of his head has gone dark. Forever.",
           "skills/Physique/Electrochemistry.jpg", "#A84F63" },
         { "SHIVERS",
-          "I am a fragment of the world spirit, the genius loci of Revachol. I\u2019ve seen you with her \u2014 and without her.",
+          "I am a fragment of the world spirit, the genius loci of Revachol. My heart is the wind corridor. The bottom of my air is red. I have a hundred thousand luminous arms.",
           "skills/Physique/Shivers.jpg", "#A84F63" },
         { "HALF LIGHT",
-          "He whispers with such predatory hunger it borders on longing.",
+          "Never forget: The whole world\u2019s a wooden house and you\u2019re a goddamn flamethrower.",
           "skills/Physique/Half_Light.jpg", "#A84F63" },
 
         // MOTORICS
         { "HAND/EYE COORDINATION",
-          "A gun is a tool for putting holes into things far away. Sometimes those things are human heads. Keep your fingers steady.",
+          "You have it in the nerve endings in your hand. You just need to dig into your muscle memory.",
           "skills/Motorics/Hand_Eye_Coordination.jpg", "#6C9B9A" },
         { "PERCEPTION",
-          "Listen closely. The silence here is not empty; it is crowded with things people decided not to say.",
+          "There is a radio in the distance. A radio of the world. Playing sounds: Good morning, Elysium. Soon you will return to the world.",
           "skills/Motorics/Perception.jpg", "#6C9B9A" },
         { "REACTION SPEED",
-          "The second ticks by like a falling guillotine blade. Move, or be severed.",
+          "It\u2019s not easy. He has 0.6 seconds to do so. He won\u2019t make it. You\u2019re on your own.",
           "skills/Motorics/Reaction_Speed.jpg", "#6C9B9A" },
         { "SAVOIR FAIRE",
-          "Style is not an accident. It is a calculated declaration of war against the mundane.",
+          "Let not failure ensnare you any further, beautiful pixie girl! Be an acrobat! A prancing faerie queen!",
           "skills/Motorics/Savoir_Faire.jpg", "#6C9B9A" },
         { "INTERFACING",
-          "The needle drops into the groove. You understand machines because they are the only things that tell the simple truth.",
+          "Your fingers waste no time closing around the handle. Clutch disengaged. Release the handle, clutch drops, right foot yearns for the familiar touch of the accelerator pedal. You have synced with the machine\u2019s mechanical circulation.",
           "skills/Motorics/Interfacing.jpg", "#6C9B9A" },
         { "COMPOSURE",
-          "Straighten your collar. Swallow the bile. No one can know that your heart is coming apart at the seams.",
+          "He\u2019s incapable of blushing, but if he weren\u2019t, he\u2019d blush.",
           "skills/Motorics/Composure.jpg", "#6C9B9A" },
     };
 
@@ -263,12 +264,12 @@ public final class DiscoWidgetProvider extends AppWidgetProvider {
 
         if (finalD1 == 1 && finalD2 == 1) {
             finalTitle  = "CRITICAL FAILURE";
-            finalQuote  = "Two ones stare back at you like empty eye sockets. The universe simply refuses to cooperate.";
+            finalQuote  = "All will collapse on itself. The world will disappear into a single grain of blackness. All sound will be muted. All life will scream.";
             finalAsset  = "skills/Physique/Half_Light.jpg";
             finalAccent = "#D71921";
         } else if (finalD1 == 6 && finalD2 == 6) {
             finalTitle  = "CRITICAL SUCCESS";
-            finalQuote  = "Double sixes. Pure, unadulterated transcendence. You could split an atom with your bare grin.";
+            finalQuote  = "In honour of your will, lieutenant-yefreitor. That you kept from falling apart, in the face of sheer terror. Day after day. Second by second.";
             finalAsset  = "skills/Psyche/Volition.jpg";
             finalAccent = "#7D6BB3";
         } else {
@@ -379,8 +380,8 @@ public final class DiscoWidgetProvider extends AppWidgetProvider {
         int d2 = prefs.getInt(KEY_LAST_D2, 4);
 
         String title = "VOLITION";
-        String quote = "\u201CHold it together. Take a breath. The dice aren\u2019t going anywhere"
-                + " \u2014 give it " + secLeft + " more second"
+        String quote = "\u201CHold it together. Take a breath. The dice aren\u2019t going anywhere. Give it "
+                + secLeft + " more second"
                 + (secLeft == 1 ? "" : "s") + " before you throw again.\u201D";
         String asset = "skills/Psyche/Volition.jpg";
         String accent = "#8170B2";
@@ -414,6 +415,11 @@ public final class DiscoWidgetProvider extends AppWidgetProvider {
         rv.setTextViewText(R.id.widget_title, title);
         rv.setTextColor(R.id.widget_title, parseColor(accent));
         rv.setTextViewText(R.id.widget_quote, quote);
+        int qLen = quote != null ? quote.length() : 0;
+        float textSp = qLen > 210 ? 10.2f : qLen > 155 ? 11.2f : qLen > 105 ? 12.2f : 13.2f;
+        int maxLines = qLen > 210 ? 11 : qLen > 155 ? 9 : 7;
+        rv.setTextViewTextSize(R.id.widget_quote, TypedValue.COMPLEX_UNIT_SP, textSp);
+        rv.setInt(R.id.widget_quote, "setMaxLines", maxLines);
         rv.setContentDescription(R.id.widget_root,
                 "Roll again. " + title + ". " + quote + " Dice: " + d1 + " and " + d2 + ".");
 

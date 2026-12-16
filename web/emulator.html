@@ -88,9 +88,10 @@
     #header.critical { color: #ff6b6b; opacity: 1; }
     #dice { margin-left: auto; display: flex; gap: 4px; }
     #dice img {
-      width: 22px; height: 22px; padding: 3px;
+      width: 23px; height: 23px; padding: 3px;
       image-rendering: pixelated; background: #f5f5f5;
-      filter: invert(1); opacity: .82; border: 0;
+      border: 1.5px solid #1d1b17; border-radius: 3px;
+      filter: invert(1); opacity: .92;
     }
     #content-panel {
       position: absolute; inset: auto 0 0;
@@ -157,6 +158,7 @@
     #dice-stage.show-dice #dice-stage-pair { opacity: 1; transform: scale(1); }
     #dice-stage-pair img {
       width: 38px; height: 38px; padding: 4px; background: #efe7d8;
+      border: 1.5px solid #1d1b17; border-radius: 3px;
       filter: invert(1); image-rendering: pixelated;
     }
     #dice-stage-total {
@@ -316,30 +318,30 @@
 <footer class="site-footer">Disco Elysium Widget Emulator &middot; All data mocked in-browser</footer>
 <script>
 const SKILLS = [
-  { name:"LOGIC",              quote:"Do it for the picture puzzle. Put it all together. Solve the world. One conversation at a time.",                                                                                          assetPath:"Intellect/Logic.jpg",               group:"intellect" },
-  { name:"ENCYCLOPEDIA",       quote:"Your mangled brain would like you to know there is a boxer called Contact Mike.",                                                                                                          assetPath:"Intellect/Encyclopedia.jpg",        group:"intellect" },
-  { name:"RHETORIC",           quote:"Abject failure on all fronts — until you came along! You are The Last Communist. Now get to work, comrade.",                                                              assetPath:"Intellect/Rhetoric.jpg",          group:"intellect" },
-  { name:"DRAMA",              quote:"Everyone knows you can\u2019t trust artists. They\u2019re nearly as bad as clowns.",                                                                                  assetPath:"Intellect/Drama.jpg",             group:"intellect" },
-  { name:"CONCEPTUALIZATION",  quote:"The world\u2019s most precious material, reserved for those she lets close enough to feel it. You are stealing a touch.",                                            assetPath:"Intellect/Conceptualization.jpg", group:"intellect" },
-  { name:"VISUAL CALCULUS",    quote:"The man does not know the bullet has entered his brain. He never will. Death comes faster than the realization.",                                              assetPath:"Intellect/Visual_Calculus.jpg",   group:"intellect" },
-  { name:"VOLITION",           quote:"No. This is somewhere to be. Streets and sodium lights. The sky, the world. You\u2019re still alive.",                                                         assetPath:"Psyche/Volition.jpg",             group:"psyche"    },
-  { name:"INLAND EMPIRE",      quote:"A tremendous loneliness comes over you. Everybody in the world is doing something without you.",                                                                   assetPath:"Psyche/Inland_Empire.jpg",        group:"psyche"    },
-  { name:"EMPATHY",            quote:"This is a very, very sad man who has just seen something that\u2019s made him forget his sadness.",                                                          assetPath:"Psyche/Empathy.jpg",              group:"psyche"    },
-  { name:"AUTHORITY",          quote:"And you? Is it an honour to work with you? Don\u2019t ask him, ask yourself.",                                                                                    assetPath:"Psyche/Authority.jpg",            group:"psyche"    },
-  { name:"SUGGESTION",         quote:"This was not about failure or success. This was always going to be horror. I should not have suggested it.",                                              assetPath:"Psyche/Suggestion.jpg",           group:"psyche"    },
-  { name:"ESPRIT DE CORPS",    quote:"If an assault were launched right now — this man would hurl himself in death\u2019s way to save you.",                                                             assetPath:"Psyche/Espirit_De_Corps.jpg",     group:"psyche"    },
-  { name:"ENDURANCE",          quote:"Think about the seagull\u2019s story. Endurance and adaptation. No time for sentimental bullshit. Just like you.",                                                assetPath:"Physique/Endurance.jpg",          group:"physique"  },
-  { name:"PAIN THRESHOLD",     quote:"Tenderness curdled into pain or something darker. A love aborted and smothered beneath a boot heel.",                                                             assetPath:"Physique/Pain_Threshold.jpg",     group:"physique"  },
-  { name:"PHYSICAL INSTRUMENT",quote:"Cold and heavy — like truth.",                                                                                                                                      assetPath:"Physique/Physical_Instrument.jpg",group:"physique"  },
-  { name:"ELECTROCHEMISTRY",   quote:"The funk soul brother at the back of his head has gone dark. Forever.",                                                                                           assetPath:"Physique/Electrochemistry.jpg",   group:"physique"  },
-  { name:"SHIVERS",            quote:"I am a fragment of the world spirit, the genius loci of Revachol. I\u2019ve seen you with her — and without her.",                                             assetPath:"Physique/Shivers.jpg",            group:"physique"  },
-  { name:"HALF LIGHT",         quote:"He whispers with such predatory hunger it borders on longing.",                                                                                                     assetPath:"Physique/Half_Light.jpg",         group:"physique"  },
-  { name:"HAND/EYE COORDINATION",quote:"A gun is a tool for putting holes into things far away. Sometimes those things are human heads. Keep your fingers steady.",                                       assetPath:"Motorics/Hand_Eye_Coordination.jpg",group:"motorics"},
-  { name:"PERCEPTION",         quote:"Listen closely. The silence here is not empty; it is crowded with things people decided not to say.",                                                               assetPath:"Motorics/Perception.jpg",         group:"motorics"  },
-  { name:"REACTION SPEED",     quote:"The second ticks by like a falling guillotine blade. Move, or be severed.",                                                                                         assetPath:"Motorics/Reaction_Speed.jpg",     group:"motorics"  },
-  { name:"SAVOIR FAIRE",       quote:"Style is not an accident. It is a calculated declaration of war against the mundane.",                                                                              assetPath:"Motorics/Savoir_Faire.jpg",       group:"motorics"  },
-  { name:"INTERFACING",        quote:"The needle drops into the groove. You understand machines because they are the only things that tell the simple truth.",                                        assetPath:"Motorics/Interfacing.jpg",        group:"motorics"  },
-  { name:"COMPOSURE",          quote:"Straighten your collar. Swallow the bile. No one can know that your heart is coming apart at the seams.",                                                          assetPath:"Motorics/Composure.jpg",          group:"motorics"  },
+  { name:"LOGIC",              quote:"Do it for the picture puzzle. Put it all together. Solve the world. One conversation at a time.", assetPath:"Intellect/Logic.jpg", group:"intellect" },
+  { name:"ENCYCLOPEDIA",       quote:"Your mangled brain would like you to know that there is a boxer called Contact Mike.", assetPath:"Intellect/Encyclopedia.jpg", group:"intellect" },
+  { name:"RHETORIC",           quote:"Not at all. Complaining about other communists is one of the most important parts of being a communist.", assetPath:"Intellect/Rhetoric.jpg", group:"intellect" },
+  { name:"DRAMA",              quote:"She thinks you are an idiot, sire.", assetPath:"Intellect/Drama.jpg", group:"intellect" },
+  { name:"CONCEPTUALIZATION",  quote:"It\u2019s death, but for the Universe? Oh, we\u2019re contemplating the living shit out of this.", assetPath:"Intellect/Conceptualization.jpg", group:"intellect" },
+  { name:"VISUAL CALCULUS",    quote:"The man does not know the bullet has entered his brain. He never will. Death comes faster than the realization.", assetPath:"Intellect/Visual_Calculus.jpg", group:"intellect" },
+  { name:"VOLITION",           quote:"No. This is somewhere to be. This is all you have, but it\u2019s still something. Streets and sodium lights. The sky, the world. You\u2019re still alive.", assetPath:"Psyche/Volition.jpg", group:"psyche" },
+  { name:"INLAND EMPIRE",      quote:"This is a man with a lot of past, but little present. And almost no future.", assetPath:"Psyche/Inland_Empire.jpg", group:"psyche" },
+  { name:"EMPATHY",            quote:"This is a very, very sad man who has just seen something that\u2019s made him forget his sadness.", assetPath:"Psyche/Empathy.jpg", group:"psyche" },
+  { name:"AUTHORITY",          quote:"And you? Is it an honour to work with you? Don\u2019t ask him, ask yourself.", assetPath:"Psyche/Authority.jpg", group:"psyche" },
+  { name:"SUGGESTION",         quote:"This was not about failure or success. This was always going to be horror. I should not have suggested it, and you should not have listened to me.", assetPath:"Psyche/Suggestion.jpg", group:"psyche" },
+  { name:"ESPRIT DE CORPS",    quote:"If an assault were launched on this building right now, if the windows came crashing down and the whole world descended upon you, this man would hurl himself in death\u2019s way to save you.", assetPath:"Psyche/Espirit_De_Corps.jpg", group:"psyche" },
+  { name:"ENDURANCE",          quote:"Organisation hasn\u2019t exactly been your strong suit, historically speaking...", assetPath:"Physique/Endurance.jpg", group:"physique" },
+  { name:"PAIN THRESHOLD",     quote:"There\u2019s tenderness in the carabineer\u2019s look. Tenderness that\u2019s curdled into pain or something darker. Even worse, a love aborted and smothered, stamped beneath his brilliant boot heel.", assetPath:"Physique/Pain_Threshold.jpg", group:"physique" },
+  { name:"PHYSICAL INSTRUMENT",quote:"Cold and heavy, like truth. You feel like you\u2019re reunited with truth once more.", assetPath:"Physique/Physical_Instrument.jpg", group:"physique" },
+  { name:"ELECTROCHEMISTRY",   quote:"The funk soul brother at the back of his head has gone dark. Forever.", assetPath:"Physique/Electrochemistry.jpg", group:"physique" },
+  { name:"SHIVERS",            quote:"I am a fragment of the world spirit, the genius loci of Revachol. My heart is the wind corridor. The bottom of my air is red. I have a hundred thousand luminous arms.", assetPath:"Physique/Shivers.jpg", group:"physique" },
+  { name:"HALF LIGHT",         quote:"Never forget: The whole world\u2019s a wooden house and you\u2019re a goddamn flamethrower.", assetPath:"Physique/Half_Light.jpg", group:"physique" },
+  { name:"HAND/EYE COORDINATION",quote:"You have it in the nerve endings in your hand. You just need to dig into your muscle memory.", assetPath:"Motorics/Hand_Eye_Coordination.jpg", group:"motorics" },
+  { name:"PERCEPTION",         quote:"There is a radio in the distance. A radio of the world. Playing sounds: Good morning, Elysium. Soon you will return to the world.", assetPath:"Motorics/Perception.jpg", group:"motorics" },
+  { name:"REACTION SPEED",     quote:"It\u2019s not easy. He has 0.6 seconds to do so. He won\u2019t make it. You\u2019re on your own.", assetPath:"Motorics/Reaction_Speed.jpg", group:"motorics" },
+  { name:"SAVOIR FAIRE",       quote:"Let not failure ensnare you any further, beautiful pixie girl! Be an acrobat! A prancing faerie queen!", assetPath:"Motorics/Savoir_Faire.jpg", group:"motorics" },
+  { name:"INTERFACING",        quote:"Your fingers waste no time closing around the handle. Clutch disengaged. Release the handle, clutch drops, right foot yearns for the familiar touch of the accelerator pedal. You have synced with the machine\u2019s mechanical circulation.", assetPath:"Motorics/Interfacing.jpg", group:"motorics" },
+  { name:"COMPOSURE",          quote:"He\u2019s incapable of blushing, but if he weren\u2019t, he\u2019d blush.", assetPath:"Motorics/Composure.jpg", group:"motorics" },
 ];
 
 function accentForPath(p) {
@@ -369,26 +371,26 @@ function mockRoll() {
   var sc = nextScenario; nextScenario = null;
   if (sc === "crit_fail") {
     return { die1:1,die2:1,total:2, die1_asset:"dice/die1.png",die2_asset:"dice/die1.png",
-      header:"CRITICAL FAILURE", quote:"Two ones stare back at you like empty eye sockets. The universe simply refuses to cooperate.",
+      header:"CRITICAL FAILURE", quote:"All will collapse on itself. The world will disappear into a single grain of blackness. All sound will be muted. All life will scream.",
       asset_path:"Physique/Half_Light.jpg", is_critical:true, accent_color:"#D71921" };
   }
   if (sc === "crit_success") {
     return { die1:6,die2:6,total:12, die1_asset:"dice/die6.png",die2_asset:"dice/die6.png",
-      header:"CRITICAL SUCCESS", quote:"Double sixes. Pure, unadulterated transcendence. You could split an atom with your bare grin.",
+      header:"CRITICAL SUCCESS", quote:"In honour of your will, lieutenant-yefreitor. That you kept from falling apart, in the face of sheer terror. Day after day. Second by second.",
       asset_path:"Psyche/Volition.jpg", is_critical:true, accent_color:"#7D6BB3" };
   }
   var d1 = rollDie(), d2 = rollDie();
   if (sc === "long_quote") {
-    return buildRoll(d1, d2, SKILLS.find(function(s){ return s.name === "RHETORIC"; }));
+    return buildRoll(d1, d2, SKILLS.find(function(s){ return s.name === "INTERFACING"; }));
   }
   if (d1 === 1 && d2 === 1) {
     return { die1:1,die2:1,total:2, die1_asset:"dice/die1.png",die2_asset:"dice/die1.png",
-      header:"CRITICAL FAILURE", quote:"Two ones stare back at you like empty eye sockets. The universe simply refuses to cooperate.",
+      header:"CRITICAL FAILURE", quote:"All will collapse on itself. The world will disappear into a single grain of blackness. All sound will be muted. All life will scream.",
       asset_path:"Physique/Half_Light.jpg", is_critical:true, accent_color:"#D71921" };
   }
   if (d1 === 6 && d2 === 6) {
     return { die1:6,die2:6,total:12, die1_asset:"dice/die6.png",die2_asset:"dice/die6.png",
-      header:"CRITICAL SUCCESS", quote:"Double sixes. Pure, unadulterated transcendence. You could split an atom with your bare grin.",
+      header:"CRITICAL SUCCESS", quote:"In honour of your will, lieutenant-yefreitor. That you kept from falling apart, in the face of sheer terror. Day after day. Second by second.",
       asset_path:"Psyche/Volition.jpg", is_critical:true, accent_color:"#7D6BB3" };
   }
   var pool = SKILLS;
@@ -415,12 +417,12 @@ function renderRoll(data) {
   headerEl.className   = data.is_critical ? "critical" : "";
   quoteEl.textContent  = "\u201C" + data.quote + "\u201D";
   var len = data.quote.length;
-  quoteEl.style.setProperty("--quote-size", len > 240 ? ".80rem" : ".86rem");
-  var isLong   = len > 160;
-  var contentH = isLong ? 168 : 142;
+  quoteEl.style.setProperty("--quote-size", len > 200 ? ".72rem" : len > 140 ? ".78rem" : ".86rem");
+  var isLong   = len > 140;
+  var contentH = len > 200 ? 196 : isLong ? 168 : 142;
   widget.style.setProperty("--content-height", contentH + "px");
-  widget.style.setProperty("--gradient-start", isLong ? "20%" : "32%");
-  widget.style.setProperty("--gradient-mid",   isLong ? "58%" : "68%");
+  widget.style.setProperty("--gradient-start", isLong ? "18%" : "32%");
+  widget.style.setProperty("--gradient-mid",   isLong ? "54%" : "68%");
   portrait.style.backgroundImage =
     'linear-gradient(#0b0c1018, #0b0c10e6), url("/assets/skills/' + data.asset_path + '")';
   diceEl.innerHTML = [data.die1_asset, data.die2_asset]

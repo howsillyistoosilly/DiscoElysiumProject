@@ -32,13 +32,13 @@ function renderRoll(data) {
   const quote = document.querySelector("#quote");
   quote.textContent = `“${cleanQuote}”`;
   const length = cleanQuote.length;
-  const size = length > 240 ? ".82rem" : ".88rem";
+  const size = length > 200 ? ".74rem" : length > 140 ? ".80rem" : ".88rem";
   quote.style.setProperty("--quote-size", size);
-  const isLongQuote = length > 160;
-  const contentHeight = isLongQuote ? 168 : 144;
+  const isLongQuote = length > 140;
+  const contentHeight = length > 200 ? 196 : isLongQuote ? 168 : 144;
   widget.style.setProperty("--content-height", `${contentHeight}px`);
-  widget.style.setProperty("--gradient-start", isLongQuote ? "20%" : "32%");
-  widget.style.setProperty("--gradient-mid", isLongQuote ? "58%" : "68%");
+  widget.style.setProperty("--gradient-start", isLongQuote ? "18%" : "32%");
+  widget.style.setProperty("--gradient-mid", isLongQuote ? "54%" : "68%");
   document.querySelector("#portrait").style.backgroundImage =
     `linear-gradient(#0b0c1018, #0b0c10e6), url("${ASSET_BASE}/skills/${data.asset_path}")`;
   document.querySelector("#dice").innerHTML = [data.die1_asset, data.die2_asset]

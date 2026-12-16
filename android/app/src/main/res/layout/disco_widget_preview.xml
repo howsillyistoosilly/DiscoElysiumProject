@@ -47,18 +47,20 @@
                 android:textStyle="bold" />
 
             <ImageView
-                android:layout_width="25dp"
-                android:layout_height="25dp"
-                android:layout_marginEnd="4dp"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_marginEnd="5dp"
+                android:background="@drawable/disco_die_frame"
                 android:contentDescription="@null"
-                android:padding="2dp"
+                android:padding="3dp"
                 android:src="@drawable/die5" />
 
             <ImageView
-                android:layout_width="25dp"
-                android:layout_height="25dp"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:background="@drawable/disco_die_frame"
                 android:contentDescription="@null"
-                android:padding="2dp"
+                android:padding="3dp"
                 android:src="@drawable/die6" />
         </LinearLayout>
 
@@ -66,14 +68,14 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:lineSpacingMultiplier="1.15"
-            android:maxLines="4"
+            android:lineSpacingMultiplier="1.12"
+            android:maxLines="6"
             android:shadowColor="#F0000000"
             android:shadowDx="0"
             android:shadowDy="1"
             android:shadowRadius="4"
-            android:text="“No. This is somewhere to be. Streets and sodium lights. The sky, the world. You’re still alive.”"
+            android:text="“No. This is somewhere to be. This is all you have, but it’s still something. Streets and sodium lights. The sky, the world. You’re still alive.”"
             android:textColor="#F2ECE1"
-            android:textSize="13sp" />
+            android:textSize="11.5sp" />
     </LinearLayout>
 </FrameLayout>

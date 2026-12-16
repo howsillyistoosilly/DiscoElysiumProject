@@ -46,7 +46,7 @@ func (e *DiscoDiceEngine) Roll() RollResponse {
 	// Double 1s: Critical Failure
 	if d1 == 1 && d2 == 1 {
 		resp.Header = "CRITICAL FAILURE"
-		resp.Quote = "Two ones stare back at you like empty eye sockets. The universe simply refuses to cooperate."
+		resp.Quote = "All will collapse on itself. The world will disappear into a single grain of blackness. All sound will be muted. All life will scream."
 		resp.AssetPath = "Physique/Half_Light.jpg"
 		resp.IsCritical = true
 		resp.AccentColor = "#D71921"
@@ -56,7 +56,7 @@ func (e *DiscoDiceEngine) Roll() RollResponse {
 	// Double 6s: Critical Success
 	if d1 == 6 && d2 == 6 {
 		resp.Header = "CRITICAL SUCCESS"
-		resp.Quote = "Double sixes. Pure, unadulterated transcendence. You could split an atom with your bare grin."
+		resp.Quote = "In honour of your will, lieutenant-yefreitor. That you kept from falling apart, in the face of sheer terror. Day after day. Second by second."
 		resp.AssetPath = "Psyche/Volition.jpg"
 		resp.IsCritical = true
 		resp.AccentColor = "#7D6BB3"

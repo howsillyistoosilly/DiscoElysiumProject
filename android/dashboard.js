@@ -9,32 +9,32 @@
   const SKILL_CATALOG = [
     // PSYCHE
     { name: "EMPATHY", group: "PSYCHE", assetPath: "Psyche/Empathy.jpg", accent: "#A995E2", defaultQuote: "This is a very, very sad man who has just seen something that’s made him forget his sadness." },
-    { name: "VOLITION", group: "PSYCHE", assetPath: "Psyche/Volition.jpg", accent: "#A995E2", defaultQuote: "No. This is somewhere to be. Streets and sodium lights. The sky, the world. You’re still alive." },
-    { name: "INLAND EMPIRE", group: "PSYCHE", assetPath: "Psyche/Inland_Empire.jpg", accent: "#A995E2", defaultQuote: "A tremendous loneliness comes over you. Everybody in the world is doing something without you." },
+    { name: "VOLITION", group: "PSYCHE", assetPath: "Psyche/Volition.jpg", accent: "#A995E2", defaultQuote: "No. This is somewhere to be. This is all you have, but it’s still something. Streets and sodium lights. The sky, the world. You’re still alive." },
+    { name: "INLAND EMPIRE", group: "PSYCHE", assetPath: "Psyche/Inland_Empire.jpg", accent: "#A995E2", defaultQuote: "This is a man with a lot of past, but little present. And almost no future." },
     { name: "AUTHORITY", group: "PSYCHE", assetPath: "Psyche/Authority.jpg", accent: "#A995E2", defaultQuote: "And you? Is it an honour to work with you? Don’t ask him, ask yourself." },
-    { name: "SUGGESTION", group: "PSYCHE", assetPath: "Psyche/Suggestion.jpg", accent: "#A995E2", defaultQuote: "This was not about failure or success. This was always going to be horror. I should not have suggested it." },
-    { name: "ESPRIT DE CORPS", group: "PSYCHE", assetPath: "Psyche/Espirit_De_Corps.jpg", accent: "#A995E2", defaultQuote: "If an assault were launched right now — this man would hurl himself in death’s way to save you." },
+    { name: "SUGGESTION", group: "PSYCHE", assetPath: "Psyche/Suggestion.jpg", accent: "#A995E2", defaultQuote: "This was not about failure or success. This was always going to be horror. I should not have suggested it, and you should not have listened to me." },
+    { name: "ESPRIT DE CORPS", group: "PSYCHE", assetPath: "Psyche/Espirit_De_Corps.jpg", accent: "#A995E2", defaultQuote: "If an assault were launched on this building right now, if the windows came crashing down and the whole world descended upon you, this man would hurl himself in death’s way to save you." },
     // INTELLECT
     { name: "LOGIC", group: "INTELLECT", assetPath: "Intellect/Logic.jpg", accent: "#6EC4D4", defaultQuote: "Do it for the picture puzzle. Put it all together. Solve the world. One conversation at a time." },
-    { name: "ENCYCLOPEDIA", group: "INTELLECT", assetPath: "Intellect/Encyclopedia.jpg", accent: "#6EC4D4", defaultQuote: "Your mangled brain would like you to know there is a boxer called Contact Mike." },
-    { name: "RHETORIC", group: "INTELLECT", assetPath: "Intellect/Rhetoric.jpg", accent: "#6EC4D4", defaultQuote: "Abject failure on all fronts — until you came along! You are The Last Communist. Now get to work, comrade." },
-    { name: "DRAMA", group: "INTELLECT", assetPath: "Intellect/Drama.jpg", accent: "#6EC4D4", defaultQuote: "Everyone knows you can’t trust artists. They’re nearly as bad as clowns." },
-    { name: "CONCEPTUALIZATION", group: "INTELLECT", assetPath: "Intellect/Conceptualization.jpg", accent: "#6EC4D4", defaultQuote: "The world’s most precious material, reserved for those she lets close enough to feel it. You are stealing a touch." },
+    { name: "ENCYCLOPEDIA", group: "INTELLECT", assetPath: "Intellect/Encyclopedia.jpg", accent: "#6EC4D4", defaultQuote: "Your mangled brain would like you to know that there is a boxer called Contact Mike." },
+    { name: "RHETORIC", group: "INTELLECT", assetPath: "Intellect/Rhetoric.jpg", accent: "#6EC4D4", defaultQuote: "Not at all. Complaining about other communists is one of the most important parts of being a communist." },
+    { name: "DRAMA", group: "INTELLECT", assetPath: "Intellect/Drama.jpg", accent: "#6EC4D4", defaultQuote: "She thinks you are an idiot, sire." },
+    { name: "CONCEPTUALIZATION", group: "INTELLECT", assetPath: "Intellect/Conceptualization.jpg", accent: "#6EC4D4", defaultQuote: "It’s death, but for the Universe? Oh, we’re contemplating the living shit out of this." },
     { name: "VISUAL CALCULUS", group: "INTELLECT", assetPath: "Intellect/Visual_Calculus.jpg", accent: "#6EC4D4", defaultQuote: "The man does not know the bullet has entered his brain. He never will. Death comes faster than the realization." },
     // PHYSIQUE
-    { name: "ENDURANCE", group: "PHYSIQUE", assetPath: "Physique/Endurance.jpg", accent: "#D96A7C", defaultQuote: "Think about the seagull’s story. Endurance and adaptation. No time for sentimental bullshit. Just like you." },
-    { name: "PAIN THRESHOLD", group: "PHYSIQUE", assetPath: "Physique/Pain_Threshold.jpg", accent: "#D96A7C", defaultQuote: "Tenderness curdled into pain or something darker. A love aborted and smothered beneath a boot heel." },
-    { name: "PHYSICAL INSTRUMENT", group: "PHYSIQUE", assetPath: "Physique/Physical_Instrument.jpg", accent: "#D96A7C", defaultQuote: "Cold and heavy — like truth." },
+    { name: "ENDURANCE", group: "PHYSIQUE", assetPath: "Physique/Endurance.jpg", accent: "#D96A7C", defaultQuote: "Organisation hasn’t exactly been your strong suit, historically speaking..." },
+    { name: "PAIN THRESHOLD", group: "PHYSIQUE", assetPath: "Physique/Pain_Threshold.jpg", accent: "#D96A7C", defaultQuote: "There’s tenderness in the carabineer’s look. Tenderness that’s curdled into pain or something darker. Even worse, a love aborted and smothered, stamped beneath his brilliant boot heel." },
+    { name: "PHYSICAL INSTRUMENT", group: "PHYSIQUE", assetPath: "Physique/Physical_Instrument.jpg", accent: "#D96A7C", defaultQuote: "Cold and heavy, like truth. You feel like you’re reunited with truth once more." },
     { name: "ELECTROCHEMISTRY", group: "PHYSIQUE", assetPath: "Physique/Electrochemistry.jpg", accent: "#D96A7C", defaultQuote: "The funk soul brother at the back of his head has gone dark. Forever." },
-    { name: "SHIVERS", group: "PHYSIQUE", assetPath: "Physique/Shivers.jpg", accent: "#D96A7C", defaultQuote: "I am a fragment of the world spirit, the genius loci of Revachol. I’ve seen you with her — and without her." },
-    { name: "HALF LIGHT", group: "PHYSIQUE", assetPath: "Physique/Half_Light.jpg", accent: "#D96A7C", defaultQuote: "He whispers with such predatory hunger it borders on longing." },
+    { name: "SHIVERS", group: "PHYSIQUE", assetPath: "Physique/Shivers.jpg", accent: "#D96A7C", defaultQuote: "I am a fragment of the world spirit, the genius loci of Revachol. My heart is the wind corridor. The bottom of my air is red. I have a hundred thousand luminous arms." },
+    { name: "HALF LIGHT", group: "PHYSIQUE", assetPath: "Physique/Half_Light.jpg", accent: "#D96A7C", defaultQuote: "Never forget: The whole world’s a wooden house and you’re a goddamn flamethrower." },
     // MOTORICS
-    { name: "HAND/EYE COORDINATION", group: "MOTORICS", assetPath: "Motorics/Hand_Eye_Coordination.jpg", accent: "#D6B25E", defaultQuote: "A gun is a tool for putting holes into things far away. Sometimes those things are human heads. Keep your fingers steady." },
-    { name: "PERCEPTION", group: "MOTORICS", assetPath: "Motorics/Perception.jpg", accent: "#D6B25E", defaultQuote: "Listen closely. The silence here is not empty; it is crowded with things people decided not to say." },
-    { name: "REACTION SPEED", group: "MOTORICS", assetPath: "Motorics/Reaction_Speed.jpg", accent: "#D6B25E", defaultQuote: "The second ticks by like a falling guillotine blade. Move, or be severed." },
-    { name: "SAVOIR FAIRE", group: "MOTORICS", assetPath: "Motorics/Savoir_Faire.jpg", accent: "#D6B25E", defaultQuote: "Style is not an accident. It is a calculated declaration of war against the mundane." },
-    { name: "INTERFACING", group: "MOTORICS", assetPath: "Motorics/Interfacing.jpg", accent: "#D6B25E", defaultQuote: "The needle drops into the groove. You understand machines because they are the only things that tell the simple truth." },
-    { name: "COMPOSURE", group: "MOTORICS", assetPath: "Motorics/Composure.jpg", accent: "#D6B25E", defaultQuote: "Straighten your collar. Swallow the bile. No one can know that your heart is coming apart at the seams." }
+    { name: "HAND/EYE COORDINATION", group: "MOTORICS", assetPath: "Motorics/Hand_Eye_Coordination.jpg", accent: "#D6B25E", defaultQuote: "You have it in the nerve endings in your hand. You just need to dig into your muscle memory." },
+    { name: "PERCEPTION", group: "MOTORICS", assetPath: "Motorics/Perception.jpg", accent: "#D6B25E", defaultQuote: "There is a radio in the distance. A radio of the world. Playing sounds: Good morning, Elysium. Soon you will return to the world." },
+    { name: "REACTION SPEED", group: "MOTORICS", assetPath: "Motorics/Reaction_Speed.jpg", accent: "#D6B25E", defaultQuote: "It’s not easy. He has 0.6 seconds to do so. He won’t make it. You’re on your own." },
+    { name: "SAVOIR FAIRE", group: "MOTORICS", assetPath: "Motorics/Savoir_Faire.jpg", accent: "#D6B25E", defaultQuote: "Let not failure ensnare you any further, beautiful pixie girl! Be an acrobat! A prancing faerie queen!" },
+    { name: "INTERFACING", group: "MOTORICS", assetPath: "Motorics/Interfacing.jpg", accent: "#D6B25E", defaultQuote: "Your fingers waste no time closing around the handle. Clutch disengaged. Release the handle, clutch drops, right foot yearns for the familiar touch of the accelerator pedal. You have synced with the machine’s mechanical circulation." },
+    { name: "COMPOSURE", group: "MOTORICS", assetPath: "Motorics/Composure.jpg", accent: "#D6B25E", defaultQuote: "He’s incapable of blushing, but if he weren’t, he’d blush." }
   ];
 
   const backdropEl = document.getElementById("backdrop");
