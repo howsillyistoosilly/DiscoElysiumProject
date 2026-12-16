@@ -14,8 +14,13 @@ import android.util.Log;
 import android.view.View;
 import android.widget.RemoteViews;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -23,12 +28,11 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * Home-screen widget for Disco Elysium checks.
  *
  * Visual States & Flow:
- *   1. STANDBY: Original state with clean centered "Click to spin" over Waved Volition card.
- *   2. MONTAGE: Rapid 8-frame skill portraits + tumbling dice.
- *   3. PROGRESSIVE GLOW: 4-step gradual emerald green pulse before final reveal.
- *   4. RESULT: Resolved skill card with portrait, dice, title and quote.
- *   5. VOLITION: Rapid-tap cooldown (10s) reminder with live countdown.
- *   6. REFRESH: Closing/reopening phone (USER_PRESENT) automatically refreshes to original state.
+ *   1. STANDBY: Clean "Click to spin" over Waved Volition card.
+ *   2. MONTAGE: Premade 8-frame AnimationDrawable played natively in-launcher (single IPC).
+ *   3. RESULT: Resolved skill card with portrait, dice, title and legible quote.
+ *   4. VOLITION: Rapid-tap cooldown (10s) reminder with live countdown.
+ *   5. REFRESH: Screen unlock (USER_PRESENT) resets widget face to standby while keeping last roll for the app.
  */
 public final class DiscoWidgetProvider extends AppWidgetProvider {
 
@@ -36,16 +40,19 @@ public final class DiscoWidgetProvider extends AppWidgetProvider {
     public static final String ACTION_ROLL   = "com.discocheck.widget.ROLL";
     public static final String ACTION_RESET  = "com.discocheck.widget.RESET";
 
-    private static final long   COOLDOWN_MS       = 10_000L;
-    private static final String PREFS              = "disco_widget_prefs";
-    private static final String KEY_HAS_ROLLED    = "has_rolled";
-    private static final String KEY_LAST_ROLL_MS  = "last_roll_ms";
-    private static final String KEY_LAST_D1       = "last_d1";
-    private static final String KEY_LAST_D2       = "last_d2";
-    private static final String KEY_LAST_TITLE    = "last_title";
-    private static final String KEY_LAST_QUOTE    = "last_quote";
-    private static final String KEY_LAST_ASSET    = "last_asset";
-    private static final String KEY_LAST_ACCENT   = "last_accent";
+    public static final String PREFS              = "disco_widget_prefs";
+    public static final String KEY_HAS_ROLLED     = "has_rolled";
+    public static final String KEY_LAST_ROLL_MS   = "last_roll_ms";
+    public static final String KEY_LAST_D1        = "last_d1";
+    public static final String KEY_LAST_D2        = "last_d2";
+    public static final String KEY_LAST_TITLE     = "last_title";
+    public static final String KEY_LAST_QUOTE     = "last_quote";
+    public static final String KEY_LAST_ASSET     = "last_asset";
+    public static final String KEY_LAST_ACCENT    = "last_accent";
+    public static final String KEY_CUSTOM_QUOTES  = "custom_quotes_json";
+
+    private static final long COOLDOWN_MS = 10_000L;
+    private static final long MONTAGE_DURATION_MS = 740L;
 
     private static final AtomicBoolean isRolling = new AtomicBoolean(false);
 
@@ -58,86 +65,86 @@ public final class DiscoWidgetProvider extends AppWidgetProvider {
         R.drawable.die6
     };
 
-    // ── 24-skill dataset (aligned with backend & engine) ──────────────────────
+    // ── 24-skill dataset (aligned with backend & MainActivity) ────────────────
     private static final String[][] SKILLS = {
         // INTELLECT
         { "LOGIC",
-          "\u201CDo it for the picture puzzle. Put it all together. Solve the world.\u201D",
+          "Do it for the picture puzzle. Put it all together. Solve the world. One conversation at a time.",
           "skills/Intellect/Logic.jpg", "#C4A35A" },
         { "ENCYCLOPEDIA",
-          "\u201CYour mangled brain would like you to know there is a boxer called Contact Mike.\u201D",
+          "Your mangled brain would like you to know there is a boxer called Contact Mike.",
           "skills/Intellect/Encyclopedia.jpg", "#C4A35A" },
         { "RHETORIC",
-          "\u201CYou are The Last Communist. Now get to work, comrade.\u201D",
+          "Abject failure on all fronts \u2014 until you came along! You are The Last Communist. Now get to work, comrade.",
           "skills/Intellect/Rhetoric.jpg", "#C4A35A" },
         { "DRAMA",
-          "\u201CYou can\u2019t trust artists. They\u2019re nearly as bad as clowns.\u201D",
+          "Everyone knows you can\u2019t trust artists. They\u2019re nearly as bad as clowns.",
           "skills/Intellect/Drama.jpg", "#C4A35A" },
         { "CONCEPTUALIZATION",
-          "\u201CThe world\u2019s most precious material. You are stealing a touch. It\u2019s not yours to take.\u201D",
+          "The world\u2019s most precious material, reserved for those she lets close enough to feel it. You are stealing a touch.",
           "skills/Intellect/Conceptualization.jpg", "#C4A35A" },
         { "VISUAL CALCULUS",
-          "\u201CDeath comes faster than the realization.\u201D",
+          "The man does not know the bullet has entered his brain. He never will. Death comes faster than the realization.",
           "skills/Intellect/Visual_Calculus.jpg", "#C4A35A" },
 
         // PSYCHE
         { "VOLITION",
-          "\u201CThis is somewhere to be. Streets and sodium lights. You\u2019re still alive.\u201D",
+          "No. This is somewhere to be. Streets and sodium lights. The sky, the world. You\u2019re still alive.",
           "skills/Psyche/Volition.jpg", "#8170B2" },
         { "INLAND EMPIRE",
-          "\u201CA tremendous loneliness comes over you. Everybody in the world is doing something without you.\u201D",
+          "A tremendous loneliness comes over you. Everybody in the world is doing something without you.",
           "skills/Psyche/Inland_Empire.jpg", "#8170B2" },
         { "EMPATHY",
-          "\u201CThis is a very, very sad man who has just seen something that\u2019s made him forget his sadness.\u201D",
+          "This is a very, very sad man who has just seen something that\u2019s made him forget his sadness.",
           "skills/Psyche/Empathy.jpg", "#8170B2" },
         { "AUTHORITY",
-          "\u201CAnd you? Is it an honour to work with you? Don\u2019t ask him, ask yourself.\u201D",
+          "And you? Is it an honour to work with you? Don\u2019t ask him, ask yourself.",
           "skills/Psyche/Authority.jpg", "#8170B2" },
         { "SUGGESTION",
-          "\u201CThis was always going to be horror. I should not have suggested it.\u201D",
+          "This was not about failure or success. This was always going to be horror. I should not have suggested it.",
           "skills/Psyche/Suggestion.jpg", "#8170B2" },
         { "ESPRIT DE CORPS",
-          "\u201CIf an assault were launched right now \u2014 this man would hurl himself in death\u2019s way to save you.\u201D",
+          "If an assault were launched right now \u2014 this man would hurl himself in death\u2019s way to save you.",
           "skills/Psyche/Espirit_De_Corps.jpg", "#8170B2" },
 
         // PHYSIQUE
         { "ENDURANCE",
-          "\u201CNo time for sentimental bullshit. Just like you.\u201D",
+          "Think about the seagull\u2019s story. Endurance and adaptation. No time for sentimental bullshit. Just like you.",
           "skills/Physique/Endurance.jpg", "#A84F63" },
         { "PAIN THRESHOLD",
-          "\u201CTenderness curdled into pain. A love aborted and smothered.\u201D",
+          "Tenderness curdled into pain or something darker. A love aborted and smothered beneath a boot heel.",
           "skills/Physique/Pain_Threshold.jpg", "#A84F63" },
         { "PHYSICAL INSTRUMENT",
-          "\u201CCold and heavy \u2014 like truth.\u201D",
+          "Cold and heavy \u2014 like truth.",
           "skills/Physique/Physical_Instrument.jpg", "#A84F63" },
         { "ELECTROCHEMISTRY",
-          "\u201CThe funk soul brother at the back of his head has gone dark. Forever.\u201D",
+          "The funk soul brother at the back of his head has gone dark. Forever.",
           "skills/Physique/Electrochemistry.jpg", "#A84F63" },
         { "SHIVERS",
-          "\u201CI am a fragment of the world spirit, the genius loci of Revachol.\u201D",
+          "I am a fragment of the world spirit, the genius loci of Revachol. I\u2019ve seen you with her \u2014 and without her.",
           "skills/Physique/Shivers.jpg", "#A84F63" },
         { "HALF LIGHT",
-          "\u201CHe whispers with such predatory hunger it borders on longing.\u201D",
+          "He whispers with such predatory hunger it borders on longing.",
           "skills/Physique/Half_Light.jpg", "#A84F63" },
 
         // MOTORICS
         { "HAND/EYE COORDINATION",
-          "\u201CA gun is a tool for putting holes into things far away. Keep your fingers steady.\u201D",
+          "A gun is a tool for putting holes into things far away. Sometimes those things are human heads. Keep your fingers steady.",
           "skills/Motorics/Hand_Eye_Coordination.jpg", "#6C9B9A" },
         { "PERCEPTION",
-          "\u201CThe silence here is not empty; it is crowded with things people decided not to say.\u201D",
+          "Listen closely. The silence here is not empty; it is crowded with things people decided not to say.",
           "skills/Motorics/Perception.jpg", "#6C9B9A" },
         { "REACTION SPEED",
-          "\u201CThe second ticks by like a falling guillotine blade. Move, or be severed.\u201D",
+          "The second ticks by like a falling guillotine blade. Move, or be severed.",
           "skills/Motorics/Reaction_Speed.jpg", "#6C9B9A" },
         { "SAVOIR FAIRE",
-          "\u201CStyle is not an accident. It is a calculated declaration of war against the mundane.\u201D",
+          "Style is not an accident. It is a calculated declaration of war against the mundane.",
           "skills/Motorics/Savoir_Faire.jpg", "#6C9B9A" },
         { "INTERFACING",
-          "\u201CYou understand machines because they are the only things that tell the simple truth.\u201D",
+          "The needle drops into the groove. You understand machines because they are the only things that tell the simple truth.",
           "skills/Motorics/Interfacing.jpg", "#6C9B9A" },
         { "COMPOSURE",
-          "\u201CStraighten your collar. No one can know that your heart is coming apart at the seams.\u201D",
+          "Straighten your collar. Swallow the bile. No one can know that your heart is coming apart at the seams.",
           "skills/Motorics/Composure.jpg", "#6C9B9A" },
     };
 
@@ -145,7 +152,6 @@ public final class DiscoWidgetProvider extends AppWidgetProvider {
 
     @Override
     public void onUpdate(Context ctx, AppWidgetManager mgr, int[] ids) {
-        // Always present the clean original state when placed or updated
         for (int id : ids) {
             showIdle(ctx, mgr, id);
         }
@@ -156,7 +162,6 @@ public final class DiscoWidgetProvider extends AppWidgetProvider {
         super.onReceive(ctx, intent);
         String action = intent.getAction();
 
-        // Closing and reopening phone (USER_PRESENT) or tapping retry button resets to original state
         if (Intent.ACTION_USER_PRESENT.equals(action) || ACTION_RESET.equals(action)) {
             handleReset(ctx, intent);
             return;
@@ -181,8 +186,6 @@ public final class DiscoWidgetProvider extends AppWidgetProvider {
             }
         }
     }
-
-    // ── Reset to Original State ("Click to spin" on Waved Volition card) ─────
 
     private void handleReset(Context ctx, Intent intent) {
         SharedPreferences prefs = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
@@ -214,6 +217,7 @@ public final class DiscoWidgetProvider extends AppWidgetProvider {
     private void showIdle(Context ctx, AppWidgetManager mgr, int id) {
         RemoteViews rv = buildBase(ctx, id);
         rv.setViewVisibility(R.id.widget_idle_layout, View.VISIBLE);
+        rv.setViewVisibility(R.id.widget_montage_layout, View.GONE);
         rv.setViewVisibility(R.id.widget_result_layout, View.GONE);
         push(mgr, id, rv);
     }
@@ -224,13 +228,11 @@ public final class DiscoWidgetProvider extends AppWidgetProvider {
         boolean rolled = prefs.getBoolean(KEY_HAS_ROLLED, false);
         long elapsed   = System.currentTimeMillis() - lastMs;
 
-        // Rapid tap under 10s cooldown: Volition cuts in immediately without montage
         if (rolled && elapsed < COOLDOWN_MS) {
             showVolitionCooldown(ctx, mgr, id, prefs, elapsed);
             return;
         }
 
-        // Prevent overlapping animations
         if (!isRolling.compareAndSet(false, true)) {
             return;
         }
@@ -258,16 +260,17 @@ public final class DiscoWidgetProvider extends AppWidgetProvider {
 
         if (finalD1 == 1 && finalD2 == 1) {
             finalTitle  = "CRITICAL FAILURE";
-            finalQuote  = "\u201CTwo ones stare back at you like empty eye sockets. The universe simply refuses to cooperate.\u201D";
+            finalQuote  = "Two ones stare back at you like empty eye sockets. The universe simply refuses to cooperate.";
             finalAsset  = "skills/Physique/Half_Light.jpg";
             finalAccent = "#D71921";
         } else if (finalD1 == 6 && finalD2 == 6) {
             finalTitle  = "CRITICAL SUCCESS";
-            finalQuote  = "\u201CDouble sixes. Pure, unadulterated transcendence. You could split an atom with your bare grin.\u201D";
+            finalQuote  = "Double sixes. Pure, unadulterated transcendence. You could split an atom with your bare grin.";
             finalAsset  = "skills/Psyche/Volition.jpg";
             finalAccent = "#7D6BB3";
         } else {
-            String[] sk = SKILLS[rng.nextInt(SKILLS.length)];
+            List<String[]> pool = buildSkillPool(prefs);
+            String[] sk = pool.get(rng.nextInt(pool.size()));
             finalTitle  = sk[0];
             finalQuote  = sk[1];
             finalAsset  = sk[2];
@@ -285,79 +288,56 @@ public final class DiscoWidgetProvider extends AppWidgetProvider {
              .putString(KEY_LAST_ACCENT, finalAccent)
              .apply();
 
-        // ── Phase 1: Rapid 8-Frame Montage (Skills flashing + tumbling dice) ─
-        int montageFrames = 8;
-        for (int i = 0; i < montageFrames; i++) {
-            int randIdx = rng.nextInt(SKILLS.length);
-            String[] mSkill = SKILLS[randIdx];
-            int t1 = rng.nextInt(6) + 1;
-            int t2 = rng.nextInt(6) + 1;
+        // ── Phase 1: Single-IPC premade animation (ProgressBar + AnimationDrawable)
+        RemoteViews montageRv = buildBase(ctx, id);
+        montageRv.setViewVisibility(R.id.widget_idle_layout, View.GONE);
+        montageRv.setViewVisibility(R.id.widget_montage_layout, View.VISIBLE);
+        montageRv.setViewVisibility(R.id.widget_result_layout, View.GONE);
+        push(mgr, id, montageRv);
 
-            RemoteViews rv = buildBase(ctx, id);
-            rv.setViewVisibility(R.id.widget_idle_layout, View.GONE);
-            rv.setViewVisibility(R.id.widget_result_layout, View.VISIBLE);
-            rv.setViewVisibility(R.id.widget_flash, View.GONE);
+        try {
+            Thread.sleep(MONTAGE_DURATION_MS);
+        } catch (InterruptedException ignored) {}
 
-            rv.setTextViewText(R.id.widget_title, "CHECK IN PROGRESS...");
-            rv.setTextColor(R.id.widget_title, 0xFFC4A35A);
-            rv.setTextViewText(R.id.widget_quote, "\u201CThe dice tumble through the pale...\u201D");
+        // ── Phase 2: Final Card Cleanly Revealed ─────────────────────────────
+        renderResultState(ctx, mgr, id, finalTitle, formatQuote(finalQuote),
+                finalAsset, finalAccent, finalD1, finalD2);
+    }
 
-            rv.setImageViewResource(R.id.widget_die_one, DIE_DRAWABLES[t1 - 1]);
-            rv.setImageViewResource(R.id.widget_die_two, DIE_DRAWABLES[t2 - 1]);
-            loadPortrait(ctx, rv, mSkill[2]);
-
-            push(mgr, id, rv);
-            try { Thread.sleep(95); } catch (InterruptedException ignored) {}
+    private List<String[]> buildSkillPool(SharedPreferences prefs) {
+        List<String[]> pool = new ArrayList<>(SKILLS.length + 8);
+        for (String[] s : SKILLS) {
+            pool.add(s);
         }
-
-        // ── Phase 2: Gradual Emerald Green Glow (Progressive Swell & Pulse) ──
-        int[] glowDrawables = {
-            R.drawable.disco_widget_flash_1,
-            R.drawable.disco_widget_flash_2,
-            R.drawable.disco_widget_flash_3,
-            R.drawable.disco_widget_flash_1
-        };
-        int[] glowDelays = { 80, 100, 150, 70 };
-
-        for (int step = 0; step < glowDrawables.length; step++) {
-            RemoteViews flashRv = buildBase(ctx, id);
-            flashRv.setViewVisibility(R.id.widget_idle_layout, View.GONE);
-            flashRv.setViewVisibility(R.id.widget_result_layout, View.VISIBLE);
-            flashRv.setViewVisibility(R.id.widget_flash, View.VISIBLE);
-            flashRv.setImageViewResource(R.id.widget_flash, glowDrawables[step]);
-
-            flashRv.setTextViewText(R.id.widget_title, "CHECK RESOLVED");
-            flashRv.setTextColor(R.id.widget_title, 0xFF58C878);
-            flashRv.setTextViewText(R.id.widget_quote, "\u201CThe pale recedes.\u201D");
-
-            flashRv.setImageViewResource(R.id.widget_die_one, DIE_DRAWABLES[finalD1 - 1]);
-            flashRv.setImageViewResource(R.id.widget_die_two, DIE_DRAWABLES[finalD2 - 1]);
-            loadPortrait(ctx, flashRv, finalAsset);
-
-            push(mgr, id, flashRv);
-            try { Thread.sleep(glowDelays[step]); } catch (InterruptedException ignored) {}
+        String customJson = prefs.getString(KEY_CUSTOM_QUOTES, "[]");
+        try {
+            JSONArray arr = new JSONArray(customJson);
+            for (int i = 0; i < arr.length(); i++) {
+                JSONObject obj = arr.optJSONObject(i);
+                if (obj == null) continue;
+                String quote = obj.optString("quote", "").trim();
+                String assetPath = obj.optString("asset_path", "").trim();
+                String title = obj.optString("skill", obj.optString("header", "CUSTOM NOTE")).trim();
+                String accent = obj.optString("accent_color", "#C4A35A").trim();
+                if (!quote.isEmpty() && !assetPath.isEmpty()) {
+                    if (!assetPath.startsWith("skills/")) {
+                        assetPath = "skills/" + assetPath;
+                    }
+                    pool.add(new String[] { title, quote, assetPath, accent });
+                }
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "Failed parsing custom quotes", e);
         }
+        return pool;
+    }
 
-        // ── Phase 3: Final Card Cleanly Revealed ─────────────────────────────
-        RemoteViews finalRv = buildBase(ctx, id);
-        finalRv.setViewVisibility(R.id.widget_idle_layout, View.GONE);
-        finalRv.setViewVisibility(R.id.widget_result_layout, View.VISIBLE);
-        finalRv.setViewVisibility(R.id.widget_flash, View.GONE);
-
-        finalRv.setTextViewText(R.id.widget_title, finalTitle);
-        finalRv.setTextColor(R.id.widget_title, parseColor(finalAccent));
-        finalRv.setTextViewText(R.id.widget_quote, finalQuote);
-        finalRv.setContentDescription(R.id.widget_root,
-                "Roll again. " + finalTitle + ". " + finalQuote
-                        + " Dice: " + finalD1 + " and " + finalD2 + ".");
-
-        finalRv.setImageViewResource(R.id.widget_die_one, DIE_DRAWABLES[finalD1 - 1]);
-        finalRv.setImageViewResource(R.id.widget_die_two, DIE_DRAWABLES[finalD2 - 1]);
-        finalRv.setContentDescription(R.id.widget_die_one, "First die: " + finalD1);
-        finalRv.setContentDescription(R.id.widget_die_two, "Second die: " + finalD2);
-        loadPortrait(ctx, finalRv, finalAsset);
-
-        push(mgr, id, finalRv);
+    private static String formatQuote(String raw) {
+        String clean = raw == null ? "" : raw.trim();
+        if (clean.startsWith("\u201C") && clean.endsWith("\u201D")) {
+            return clean;
+        }
+        return "\u201C" + clean + "\u201D";
     }
 
     private void showVolitionCooldown(Context ctx, AppWidgetManager mgr, int id,
@@ -381,8 +361,8 @@ public final class DiscoWidgetProvider extends AppWidgetProvider {
                                    String accent, int d1, int d2) {
         RemoteViews rv = buildBase(ctx, id);
         rv.setViewVisibility(R.id.widget_idle_layout, View.GONE);
+        rv.setViewVisibility(R.id.widget_montage_layout, View.GONE);
         rv.setViewVisibility(R.id.widget_result_layout, View.VISIBLE);
-        rv.setViewVisibility(R.id.widget_flash, View.GONE);
 
         rv.setTextViewText(R.id.widget_title, title);
         rv.setTextColor(R.id.widget_title, parseColor(accent));
@@ -408,7 +388,6 @@ public final class DiscoWidgetProvider extends AppWidgetProvider {
         RemoteViews rv = new RemoteViews(ctx.getPackageName(), R.layout.disco_widget);
         rv.setContentDescription(R.id.widget_root, "Roll Disco Check. Tap to start.");
 
-        // 1. Roll Intent (targets widget surface to trigger roll)
         Intent rollIntent = new Intent(ctx, DiscoWidgetProvider.class);
         rollIntent.setAction(ACTION_ROLL);
         rollIntent.setPackage(ctx.getPackageName());
@@ -419,11 +398,11 @@ public final class DiscoWidgetProvider extends AppWidgetProvider {
                 ctx, id, rollIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
-        // Wire roll action to surface views
         rv.setOnClickPendingIntent(R.id.widget_root, rollPi);
         rv.setOnClickPendingIntent(R.id.widget_idle_layout, rollPi);
         rv.setOnClickPendingIntent(R.id.widget_idle_bg, rollPi);
         rv.setOnClickPendingIntent(R.id.widget_idle_title, rollPi);
+        rv.setOnClickPendingIntent(R.id.widget_montage_layout, rollPi);
         rv.setOnClickPendingIntent(R.id.widget_result_layout, rollPi);
         rv.setOnClickPendingIntent(R.id.widget_content, rollPi);
         rv.setOnClickPendingIntent(R.id.widget_portrait, rollPi);
@@ -444,7 +423,7 @@ public final class DiscoWidgetProvider extends AppWidgetProvider {
         try {
             return Color.parseColor(hex);
         } catch (Exception e) {
-            return 0xFFB7A0E5;
+            return 0xFFC8B8F0;
         }
     }
 
@@ -458,7 +437,7 @@ public final class DiscoWidgetProvider extends AppWidgetProvider {
                 BitmapFactory.decodeStream(s, null, bounds);
             }
 
-            int maxDim = 240;
+            int maxDim = 260;
             int sample = 1;
             while ((bounds.outWidth / sample) > maxDim || (bounds.outHeight / sample) > maxDim) {
                 sample *= 2;

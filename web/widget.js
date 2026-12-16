@@ -2,20 +2,9 @@ const API_BASE = window.DISCO_API_BASE || "";
 const ASSET_BASE = window.location.protocol === "file:"
   ? "file:///android_asset/assets"
   : "/assets";
-let hasShownOpeningRoll = false;
+const MONTAGE_ANIM_URL = `${ASSET_BASE}/montage/roll_montage.webp`;
 let isRolling = false;
-const montageImages = [
-  "/assets/skills/Intellect/Logic.jpg",
-  "/assets/skills/Intellect/Rhetoric.jpg",
-  "/assets/skills/Psyche/Volition.jpg",
-  "/assets/skills/Psyche/Empathy.jpg",
-  "/assets/skills/Physique/Half_Light.jpg",
-  "/assets/skills/Physique/Shivers.jpg",
-  "/assets/skills/Motorics/Perception.jpg",
-  "/assets/skills/Motorics/Reaction_Speed.jpg",
-  "/assets/skills/Psyche/Inland_Empire.jpg",
-  "/assets/skills/Intellect/Conceptualization.jpg"
-];
+let rollSeq = 0;
 
 async function rollCheck() {
   if (window.Android && typeof window.Android.roll === "function") {
@@ -26,30 +15,42 @@ async function rollCheck() {
   return response.json();
 }
 
+function cleanQuoteText(text) {
+  return String(text || "").replace(/\*([^*]+)\*/g, "$1").trim();
+}
+
 function renderRoll(data) {
   const widget = document.querySelector("#widget");
   const header = document.querySelector("#header");
+  const cleanQuote = cleanQuoteText(data.quote);
   header.textContent = data.header;
   header.classList.toggle("critical", Boolean(data.is_critical));
+  if (data.accent_color) {
+    widget.style.setProperty("--accent", data.accent_color);
+    widget.style.borderColor = data.accent_color;
+  }
   const quote = document.querySelector("#quote");
-  quote.textContent = `“${data.quote}”`;
-  const length = data.quote.length;
-  const size = length > 500 ? ".46rem" : length > 360 ? ".62rem" : ".82rem";
+  quote.textContent = `“${cleanQuote}”`;
+  const length = cleanQuote.length;
+  const size = length > 240 ? ".82rem" : ".88rem";
   quote.style.setProperty("--quote-size", size);
-  const isLongQuote = length > 360;
-  const contentHeight = isLongQuote
-    ? Math.min(178, 112 + Math.ceil((length - 360) / 100) * 14)
-    : 132;
-  const gradientStart = isLongQuote ? "18%" : "35%";
-  const gradientMid = isLongQuote ? "62%" : "72%";
+  const isLongQuote = length > 160;
+  const contentHeight = isLongQuote ? 168 : 144;
   widget.style.setProperty("--content-height", `${contentHeight}px`);
-  widget.style.setProperty("--gradient-start", gradientStart);
-  widget.style.setProperty("--gradient-mid", gradientMid);
+  widget.style.setProperty("--gradient-start", isLongQuote ? "20%" : "32%");
+  widget.style.setProperty("--gradient-mid", isLongQuote ? "58%" : "68%");
   document.querySelector("#portrait").style.backgroundImage =
-    `linear-gradient(#0000, #000c), url("${ASSET_BASE}/skills/${data.asset_path}")`;
+    `linear-gradient(#0b0c1018, #0b0c10e6), url("${ASSET_BASE}/skills/${data.asset_path}")`;
   document.querySelector("#dice").innerHTML = [data.die1_asset, data.die2_asset]
     .map(asset => `<img alt="die" src="${ASSET_BASE}/${asset}">`).join("");
-  document.dispatchEvent(new CustomEvent("disco:roll", { detail: data }));
+  document.dispatchEvent(new CustomEvent("disco:roll", { detail: { ...data, quote: cleanQuote } }));
+}
+
+function startPremadeMontage() {
+  const overlay = document.querySelector("#montage-overlay");
+  if (!overlay) return;
+  rollSeq += 1;
+  overlay.src = `${MONTAGE_ANIM_URL}?r=${rollSeq}`;
 }
 
 async function handleWidgetTap() {
@@ -58,7 +59,6 @@ async function handleWidgetTap() {
   const widget = document.querySelector("#widget");
   const photoToggle = document.querySelector("#photo-toggle");
   const flash = document.querySelector("#roll-flash");
-  const portrait = document.querySelector("#portrait");
   widget.classList.remove("photo-only");
   widget.setAttribute("aria-label", "Roll Disco Check");
   if (photoToggle) {
@@ -67,25 +67,20 @@ async function handleWidgetTap() {
   }
   widget.setAttribute("aria-busy", "true");
   try {
-    if (!hasShownOpeningRoll) {
-      hasShownOpeningRoll = true;
-      widget.classList.add("montage");
-      const frames = [...montageImages].sort(() => Math.random() - 0.5).slice(0, 10);
-      for (const image of frames) {
-        portrait.style.backgroundImage = `url("${ASSET_BASE}/skills/${image.split("/assets/skills/").pop()}")`;
-        await wait(190);
-      }
-      renderRoll(await rollCheck());
-      widget.classList.remove("montage");
+    widget.classList.add("montage");
+    startPremadeMontage();
+    const [result] = await Promise.all([rollCheck(), wait(840)]);
+    renderRoll(result);
+    widget.classList.remove("montage");
+    if (flash) {
       flash.className = "roll-flash flash";
-      await wait(950);
-    } else {
-      renderRoll(await rollCheck());
+      await wait(420);
     }
   } catch (error) {
     console.error(error);
+    widget.classList.remove("montage");
   } finally {
-    flash.className = "roll-flash";
+    if (flash) flash.className = "roll-flash";
     widget.removeAttribute("aria-busy");
     isRolling = false;
   }

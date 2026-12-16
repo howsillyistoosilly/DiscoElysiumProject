@@ -51,16 +51,16 @@
     .content {
       position: absolute;
       inset: auto 0 0;
-      height: var(--content-height, 132px);
+      height: var(--content-height, 144px);
       min-height: 0;
-      padding: 34px 18px 10px;
+      padding: 36px 18px 12px;
       box-sizing: border-box;
       background: linear-gradient(
         to bottom,
-        #1110 0%,
-        #111a var(--gradient-start, 35%),
-        #111e var(--gradient-mid, 72%),
-        #111 100%
+        #0b0c1000 0%,
+        #0b0c10c4 var(--gradient-start, 32%),
+        #0b0c10ec var(--gradient-mid, 68%),
+        #0b0c10fa 100%
       );
     }
     .topbar {
@@ -68,39 +68,41 @@
       top: 0;
       left: 0;
       right: 0;
-      height: 42px;
+      height: 44px;
       padding: 0 14px;
       display: flex;
       align-items: center;
+      background: linear-gradient(to bottom, #0b0c10b8 0%, #0b0c1000 100%);
       z-index: 3;
     }
     .header {
-      color: #d0d0d0;
-      flex: 0 1 62%;
+      color: #f2ece1;
+      flex: 0 1 65%;
       width: auto;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      font-size: 9px !important;
-      font-weight: 400;
-      letter-spacing: .06em;
+      font-family: Inter, system-ui, sans-serif;
+      font-size: 11px !important;
+      font-weight: 700;
+      letter-spacing: .09em;
       text-transform: uppercase;
       text-shadow: 0 1px 4px #000;
-      opacity: .48;
-      mix-blend-mode: screen;
-      transition: color .2s ease, opacity .2s ease;
+      opacity: .95;
+      transition: color .2s ease;
     }
-    .header.critical { color: #d71921; opacity: .68; }
+    .header.critical { color: #ff6b6b; opacity: 1; }
     .quote {
       margin: 0;
       height: 100%;
       overflow-y: auto;
       overflow-wrap: anywhere;
-      padding: 0 48px 8px 0;
-      color: #c8c8c8;
-      font-size: var(--quote-size, .82rem);
+      padding: 0 44px 8px 0;
+      color: #f2ece1;
+      font-size: var(--quote-size, .88rem);
       font-weight: 400;
-      line-height: 1.45;
+      line-height: 1.48;
+      text-shadow: 0 1px 3px #000c;
       scrollbar-width: thin;
       scrollbar-color: #7776 transparent;
     }
@@ -171,13 +173,26 @@
     }
     main.montage .topbar,
     main.montage .content { visibility: hidden; }
+    .montage-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity .08s ease;
+    }
+    main.montage .montage-overlay { opacity: 1; }
   </style>
 </head>
 <body>
   <main id="widget" tabindex="0" role="button" aria-label="Roll Disco Check">
     <div id="roll-flash" class="roll-flash"></div>
+    <img id="montage-overlay" class="montage-overlay" alt="" aria-hidden="true">
     <div class="topbar">
-      <span id="header">READY</span>
+      <span id="header" class="header">READY</span>
       <div id="dice" class="dice"></div>
     </div>
     <div id="portrait" class="portrait">
